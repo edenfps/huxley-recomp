@@ -1,0 +1,3 @@
+ThirdParty/Lib/NvTriStripR.lib is built from NVIDIA's NvTriStrip library sources. NVIDIA published NvTriStrip
+(NVIDIA SDK) for free use without a license file; README.txt is the library's own readme from its source folder.
+No standard license text exists for it.

@@ -1,0 +1,4 @@
+LIBRARY HanPollForClient.dll
+EXPORTS
+  HanPollInitGameString=_HanPollInitGameString@4
+  HanPollProcess=_HanPollProcess@4

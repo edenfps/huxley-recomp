@@ -1,0 +1,13 @@
+LIBRARY d3dx9_31.dll
+EXPORTS
+  D3DXCleanMesh=_D3DXCleanMesh@24
+  D3DXCompileShader=_D3DXCompileShader@40
+  D3DXCreateMesh=_D3DXCreateMesh@24
+  D3DXDebugMute=_D3DXDebugMute@4
+  D3DXDisassembleShader=_D3DXDisassembleShader@16
+  D3DXMatrixInverse=_D3DXMatrixInverse@12
+  D3DXPreprocessShader=_D3DXPreprocessShader@24
+  D3DXSaveSurfaceToFileInMemory=_D3DXSaveSurfaceToFileInMemory@20
+  D3DXSimplifyMesh=_D3DXSimplifyMesh@28
+  D3DXUVAtlasCreate=_D3DXUVAtlasCreate@76
+  D3DXWeldVertices=_D3DXWeldVertices@28

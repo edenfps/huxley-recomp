@@ -1,0 +1,94 @@
+// HuxleyMMOGame.rc - the resources of the retail HuxleyMMOGame.exe (2010-06-21 build), reproduced from its .rsrc section.
+//
+// Retail .rsrc (extracted with Work\rsrc\dumprsrc.py, verified byte-for-byte against this script's output by Work\rsrc\verify_res.py):
+//   RT_CURSOR       5..8                 the four cursor images (nodrop / arrow / arrowcop / crosshai .cur files below)
+//   RT_BITMAP       WXBITMAP_STD_COLOURS wxWidgets standard colours bitmap (colours.bmp)
+//   RT_ICON         1..4                 the two icon images of HuxleyMMOGame.ico (40x40 24 bit, 64x64 8 bit), twice
+//   RT_DIALOG       101, 102             IDD_YESNO2ALL / IDD_YESNO2ALLCANCEL (appMsgf types 5 / 6, 0x1097D8F0)
+//   RT_GROUP_CURSOR WXCURSOR_CROSS, 104, 105, 106
+//   RT_GROUP_ICON   121 (editor), 122 (game): GGameIcon = 122, GEditorIcon = 121 (retail 0x12358598 / 0x1235859C)
+//   RT_VERSION      1 (language 1042 Korean)
+//   RT_MANIFEST     1 - NOT in this script: the link already embeds its manifest (/MANIFEST:EMBED, VC80 CRT + Common-Controls
+//                   dependencies like the retail one); adding another RT_MANIFEST resource would conflict (CVT1100 / LNK1123).
+//
+// Build:  rc /nologo /fo HuxleyMMOGame.res HuxleyMMOGame.rc          (run in this directory, needs the Windows SDK RC)
+// Link:   put HuxleyMMOGame.res on the link command line (see Work\rsrc\HOWTO-LINK.txt).
+
+#include <windows.h>
+#include "Resource.h"
+
+/////////////////////////////////////////////////////////////////////////////
+// English (U.S.) resources
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+
+// Icons (declared before the cursors: rc numbers icon and cursor images with one counter, retail has icons 1..4, cursors 5..8). Retail declaration order: 122 first (image ids 1,2), then 121 (ids 3,4); both groups hold the same two images.
+IDICON_HuxleyGame		ICON	"HuxleyMMOGame.ico"
+IDICON_HuxleyEditor		ICON	"HuxleyMMOGame.ico"
+
+// Cursors. Retail declaration order (= the image ids 5..8): nodrop, arrow, arrowcop, crosshai.
+IDCUR_NODROP			CURSOR	"nodrop.cur"
+IDCUR_MOVE				CURSOR	"arrow.cur"
+IDCUR_COPY				CURSOR	"arrowcop.cur"
+WXCURSOR_CROSS			CURSOR	"crosshai.cur"
+
+WXBITMAP_STD_COLOURS	BITMAP	"colours.bmp"
+
+IDD_YESNO2ALL DIALOGEX 0, 0, 275, 118
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Dialog"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    DEFPUSHBUTTON   "Yes",IDC_YES,25,97,50,14
+    PUSHBUTTON      "No",IDC_NO_B,141,97,50,14
+    PUSHBUTTON      "Yes to all",IDC_YESTOALL,83,97,50,14
+    PUSHBUTTON      "No to all",IDC_NOTOALL,199,97,50,14
+    LTEXT           "Static",IDC_MESSAGE,17,19,246,66
+END
+
+IDD_YESNO2ALLCANCEL DIALOGEX 0, 0, 297, 126
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Dialog"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    PUSHBUTTON      "Yes",IDC_YES,15,98,50,14
+    PUSHBUTTON      "Yes to all",IDC_YESTOALL,70,98,50,14
+    PUSHBUTTON      "No",IDC_NO_B,124,98,50,14
+    PUSHBUTTON      "No to all",IDC_NOTOALL,177,98,50,14
+    PUSHBUTTON      "Cancel",IDC_CANCEL,232,98,50,14
+    LTEXT           "Static",IDC_MESSAGE,16,14,265,66
+END
+
+/////////////////////////////////////////////////////////////////////////////
+// Korean resources (the version resource only)
+LANGUAGE LANG_KOREAN, SUBLANG_DEFAULT
+#pragma code_page(1252)
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,0,1
+ PRODUCTVERSION 1,0,0,1
+ FILEFLAGSMASK 0x17L
+ FILEFLAGS 0x0L
+ FILEOS 0x4L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "000004b0"
+        BEGIN
+            VALUE "CompanyName", "WEBZEN"
+            VALUE "FileDescription", "Huxley: The Dystopia"
+            VALUE "FileVersion", "1, 0, 0, 1"
+            VALUE "InternalName", "Huxley"
+            VALUE "LegalCopyright", "Copyright (C) 2009, WEBZEN"
+            VALUE "OriginalFilename", "HuxleyMMOGame.exe"
+            VALUE "ProductName", "Huxley: The Dystopia"
+            VALUE "ProductVersion", "1, 0, 0, 1"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0, 1200
+    END
+END

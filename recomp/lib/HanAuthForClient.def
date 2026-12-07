@@ -1,0 +1,9 @@
+LIBRARY HanAuthForClient.dll
+EXPORTS
+  HanAuthInit=_HanAuthInit@8
+  HanAuthInitGameString=_HanAuthInitGameString@4
+  HanAuthForClientGameString=_HanAuthForClientGameString@4
+  HanAuthGetServiceTypeCode=_HanAuthGetServiceTypeCode@8
+  HanAuthGetId=_HanAuthGetId@12
+  HanAuthRefresh=_HanAuthRefresh@4
+  GetAuthString=_GetAuthString@8

@@ -1,0 +1,3 @@
+The OpenAL headers in this folder state their license in their own comment block: GNU Library General Public
+License, version 2 or later. The source tree they come from has no separate license file, so COPYING here is the
+standard text of that license (GNU LGPL version 2, June 1991), copied from wxWidgets/docs/lgpl.txt of the same tree.

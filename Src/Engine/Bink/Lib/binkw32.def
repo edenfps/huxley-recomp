@@ -1,0 +1,20 @@
+LIBRARY binkw32.dll
+EXPORTS
+_BinkOpen@8
+_BinkPause@8
+_BinkGetRects@8
+_BinkGetSummary@8
+_BinkGetKeyFrame@12
+_BinkGoto@12
+_BinkSetVolume@12
+_BinkSetSoundTrack@8
+_BinkWait@4
+_BinkShouldSkip@4
+_BinkNextFrame@4
+_BinkGetRealtime@12
+_BinkClose@4
+_BinkDoFrame@4
+_BinkGetFrameBuffersInfo@8
+_BinkOpenDirectSound@4
+_BinkRegisterFrameBuffers@8
+_BinkSetSoundSystem@8

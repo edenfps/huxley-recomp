@@ -1,0 +1,90 @@
+{
+ "file": "Src/Engine/Bink/Src/BinkTextures.h",
+ "source_size": 7582,
+ "source_sha256": "c73a543d55842e454716e6fc2c73be4fa18afb6173803bc83ea6953d0d463429",
+ "result_size": 7789,
+ "result_sha256": "d166d1a97f01406c68b51caa0a44181c63ba04e8888387700eb3cd2fa0447303",
+ "ops": [
+  [
+   93,
+   97,
+   [
+    "\t// PORT3240: retail 0x10CA8C70: 32 bytes = the 4 plane sizes then the 4 D3D9 textures (system memory textures for the\r\n",
+    "\t// decoded frames, one dynamic default pool set for drawing)\r\n",
+    "\tDWORD Ysize;\r\n",
+    "\tDWORD cRsize;\r\n",
+    "\tDWORD cBsize;\r\n",
+    "\tDWORD Asize;\r\n",
+    "\tIDirect3DTexture9* Ytexture;\r\n",
+    "\tIDirect3DTexture9* cRtexture;\r\n",
+    "\tIDirect3DTexture9* cBtexture;\r\n",
+    "\tIDirect3DTexture9* Atexture;\r\n"
+   ]
+  ],
+  [
+   101,
+   102,
+   [
+    "// PORT3240: retail has no UE3 RHI resources here. The 216 byte set is allocated with appMalloc and zeroed (0x10CA9C80, 0x10A48330):\r\n",
+    "// the 2 decode frame texture sets (0..63), the Bink frame buffers (64..183) and the draw texture set (184..215).\r\n",
+    "struct FBinkTextureSet\r\n"
+   ]
+  ],
+  [
+   103,
+   105,
+   []
+  ],
+  [
+   112,
+   121,
+   [
+    "\t// the textures that are drawn (default pool, updated from the decode frame textures)\r\n",
+    "\tBINKFRAMETEXTURES draw;\r\n"
+   ]
+  ],
+  [
+   142,
+   145,
+   [
+    "                                    F32 alpha_level);\r\n"
+   ]
+  ],
+  [
+   192,
+   193,
+   [
+    "//\r\n",
+    "// we only have to compile the shaders on Xenon, PS3 and PC, they \r\n",
+    "//   are statically defined on Xbox1, Wii, and NGC\r\n",
+    "//\r\n"
+   ]
+  ],
+  [
+   194,
+   198,
+   [
+    "// creates the couple of shaders that we use\r\n",
+    "RADDEFFUNC S32 Create_Bink_shaders( );\r\n"
+   ]
+  ],
+  [
+   199,
+   206,
+   [
+    "// free our shaders\r\n",
+    "RADDEFFUNC void Free_Bink_shaders( void );\r\n"
+   ]
+  ],
+  [
+   224,
+   228,
+   [
+    "#define CreateBinkShaders() Create_Bink_shaders()\r\n",
+    "#define FreeBinkShaders() Free_Bink_shaders()\r\n",
+    "#define DrawBinkTextures(Param1,Param2,Param3,Param4,Param5,Param6,Param7,Param8) \\\r\n",
+    "\tDraw_Bink_textures(Param1,Param2,Param3,Param4,Param5,Param6,Param7,Param8)\r\n"
+   ]
+  ]
+ ]
+}

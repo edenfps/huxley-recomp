@@ -1,0 +1,7 @@
+# cmd.exe needs CRLF batch files whatever core.autocrlf is set to on the cloning machine
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.sh text eol=lf
+*.lib binary
+*.dll binary
+*.exp binary

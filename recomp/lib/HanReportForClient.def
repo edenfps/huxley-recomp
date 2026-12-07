@@ -1,0 +1,4 @@
+LIBRARY HanReportForClient.dll
+EXPORTS
+  HanReportInitGameString=_HanReportInitGameString@8
+  HanReportSendPosLog=_HanReportSendPosLog@4

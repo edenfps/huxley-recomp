@@ -1,0 +1,35 @@
+/*=============================================================================
+	RHI.cpp: Render Hardware Interface implementation.
+	Copyright 1998-2007 Epic Games, Inc. All Rights Reserved.
+=============================================================================*/
+
+#include "EnginePrivate.h"
+
+//
+// RHI globals.
+//
+
+UBOOL GIsRHIInitialized = FALSE;
+INT GMaxTextureMipCount = MAX_TEXTURE_MIP_COUNT;
+INT GMinTextureResidentMipCount = 7;
+UBOOL GSupportsDepthTextures = FALSE;
+UBOOL GSupportsHardwarePCF = FALSE;
+UBOOL GSupportsFetch4 = FALSE;
+UBOOL GSupportsFPFiltering = TRUE;
+UBOOL GSupportsQuads = FALSE;
+UBOOL GUsesInvertedZ = FALSE;
+FLOAT GPixelCenterOffset = 0.5f;
+INT GShadowDepthBufferSize = 1024;
+INT GCurrentColorExpBias = 0;
+UBOOL GUseTilingCode = FALSE;
+INT GDrawUPVertexCheckCount = MAXINT;
+INT GDrawUPIndexCheckCount = MAXINT;
+UBOOL GSupportsVertexInstancing = FALSE;
+UBOOL GVertexElementsCanShareStreamOffset = TRUE;
+UINT GShaderArrayElementAlignBytes = 16;
+UBOOL GSupportsHardwareTnL = TRUE;
+
+/* A global depth bias to use when user clip planes are enabled, to avoid z-fighting. */
+FLOAT GDepthBiasOffset = 0.0f;
+
+FVertexElementTypeSupportInfo GVertexElementTypeSupport;

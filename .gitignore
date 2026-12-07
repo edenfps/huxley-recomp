@@ -1,0 +1,35 @@
+Build/
+Intermediate/
+*.obj
+*.pch
+*.pdb
+*.ilk
+*.exe
+
+/Lib/
+/Binaries/
+/out/
+
+/Work/
+/WorkC/
+__pycache__/
+
+# External/ and ThirdParty/ hold only what the build reads (Tools/vendor_deps.py). These libraries are build outputs
+# (Tools/build_fxsdk.py, Tools/build_fxlibs.py write them on every build), never committed:
+/External/FaceFX/FxSDK/lib/win32/vs8/FxSDK_Unreal_Release.lib
+/External/FaceFX/FxCG/lib/win32/vs8/FxCG_Unreal_Release.lib*
+/External/FaceFX/FxAnalysis/lib/win32/vs8/FxAnalysis171_Unreal_Release.lib
+/ThirdParty/Lib/FxStudio.lib*
+
+# Commercial SDK files (Tools/commercial_deps.txt), copied in by fetch_deps.cmd and never committed. Inside
+# External/FaceFX only libresample (LGPL) and the port's own Port3240*.cpp are part of the repository.
+/External/FaceFX/**
+!/External/FaceFX/**/
+!/External/FaceFX/FxSDK/Src/Port3240*.cpp
+!/External/FaceFX/Studio/External/libresample-0.1.3/**
+/External/lzopro/
+/Src/Engine/FaceFX/
+/Src/UnrealEd/FaceFX/
+/Src/Engine/Bink/Src/BinkTextures.h
+/Src/Engine/Bink/Src/BinkTexturesPS3.inl
+/Src/Engine/Bink/Src/BinkTexturesRHI.inl

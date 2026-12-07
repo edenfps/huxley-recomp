@@ -1,0 +1,703 @@
+{
+ "file": "Src/Engine/Bink/Src/BinkTexturesRHI.inl",
+ "source_size": 16185,
+ "source_sha256": "b8572b2afcc676b2841d2bd573a0a82ab3f0ee555634138aacb0a9ef746a749c",
+ "result_size": 19685,
+ "result_sha256": "963f8f979cb0b2fd8c1ea4993c28ddb936286e4ca2d6c7ebb027bcd05766b255",
+ "ops": [
+  [
+   1,
+   1,
+   [
+    "\r\n",
+    "//\r\n",
+    "// PORT3240: retail does NOT draw the Bink textures through UE3 shader types or the UE3 RHI. The Bink SDK \"BinkTextures\" D3D9\r\n",
+    "// sample is compiled in as is, on the raw D3D9 device (the exe global dword_123EDDCC, our GLegacyDirect3DDevice9):\r\n",
+    "//   Free_Bink_shaders      0x10CA89B0\r\n",
+    "//   Create_Bink_shaders    0x10CA8A10  (D3DXCompileShader of two ps_2_0 HLSL strings at run time, CreatePixelShader, CreateVertexDeclaration)\r\n",
+    "//   Free_Bink_textures     0x10CA8B30\r\n",
+    "//   (texture creation)     0x10CA8BB0\r\n",
+    "//   Create_Bink_textures   0x10CA8C70\r\n",
+    "//   Lock_Bink_textures     0x10CA8F40\r\n",
+    "//   Unlock_Bink_textures   0x10CA9050\r\n",
+    "//   Draw_Bink_textures     0x10CA91D0  (XYZRHW + TEX0 vertex declaration, no vertex shader)\r\n",
+    "//\r\n",
+    "\r\n",
+    "extern IDirect3DDevice9* GLegacyDirect3DDevice9;\r\n"
+   ]
+  ],
+  [
+   11,
+   11,
+   [
+    "// (exe 0x12364160; element 15 is the alpha level, exe 0x1236419C)\r\n"
+   ]
+  ],
+  [
+   21,
+   26,
+   [
+    "// exe 0x12364148: the vertex declaration {POSITIONT float4, TEXCOORD0 float2}\r\n",
+    "static const D3DVERTEXELEMENT9 GBinkVertexElements[] =\r\n"
+   ]
+  ],
+  [
+   27,
+   64,
+   [
+    "\t{ 0, 0,  D3DDECLTYPE_FLOAT4, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITIONT, 0 },\r\n",
+    "\t{ 0, 16, D3DDECLTYPE_FLOAT2, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_TEXCOORD, 0 },\r\n",
+    "\tD3DDECL_END()\r\n"
+   ]
+  ],
+  [
+   66,
+   70,
+   [
+    "// exe 0x123DC4FC, 0x123DC50C, 0x123DC510\r\n",
+    "static IDirect3DVertexDeclaration9* GBinkVertexDeclaration = NULL;\r\n",
+    "static IDirect3DPixelShader9* GBinkYCrCbToRGBPixelShader = NULL;\r\n",
+    "static IDirect3DPixelShader9* GBinkYCrCbAToRGBAPixelShader = NULL;\r\n"
+   ]
+  ],
+  [
+   71,
+   72,
+   [
+    "// the two HLSL pixel shaders, exactly as in the exe (the length passed to D3DXCompileShader includes the terminating zero)\r\n",
+    "static const char GBinkYCrCbToRGBHLSL[] =\r\n",
+    "\t\" sampler tex0   : register( s0 );       sampler tex1   : register( s1 );       sampler tex2   : \"\r\n",
+    "\t\"register( s2 );       float4  tor    : register( c0 );       float4  tog    : register( c1 );   \"\r\n",
+    "\t\"    float4  tob    : register( c2 );       float4  consts : register( c3 );                     \"\r\n",
+    "\t\"                         struct VS_OUT                          {                               \"\r\n",
+    "\t\"           float2 T0: TEXCOORD0;              };                                                \"\r\n",
+    "\t\"                            float4 main( VS_OUT In ) : COLOR       {                            \"\r\n",
+    "\t\"            float4 c;                              float4 p;                              c.x = \"\r\n",
+    "\t\"tex2D( tex0, In.T0 ).x;          c.y = tex2D( tex1, In.T0 ).x;          c.z = tex2D( tex2, In.T0\"\r\n",
+    "\t\" ).x;          c.w = consts.x;                        p.x = dot( tor, c );                   p.y\"\r\n",
+    "\t\" = dot( tog, c );                   p.z = dot( tob, c );                   p.w = consts.w;      \"\r\n",
+    "\t\"                  return p;                            }                                     \";\r\n"
+   ]
+  ],
+  [
+   73,
+   143,
+   [
+    "static const char GBinkYCrCbAToRGBAHLSL[] =\r\n",
+    "\t\" sampler tex0   : register( s0 );       sampler tex1   : register( s1 );       sampler tex2   : \"\r\n",
+    "\t\"register( s2 );       sampler tex3   : register( s3 );       float4  tor    : register( c0 );   \"\r\n",
+    "\t\"    float4  tog    : register( c1 );       float4  tob    : register( c2 );       float4  consts\"\r\n",
+    "\t\" : register( c3 );                                              struct VS_OUT                   \"\r\n",
+    "\t\"       {                                          float2 T0: TEXCOORD0;              };         \"\r\n",
+    "\t\"                                                                   float4 main( VS_OUT In ) : CO\"\r\n",
+    "\t\"LOR       {                                        float4 c;                              float4\"\r\n",
+    "\t\" p;                              c.x = tex2D( tex0, In.T0 ).x;          c.y = tex2D( tex1, In.T0\"\r\n",
+    "\t\" ).x;          c.z = tex2D( tex2, In.T0 ).x;          c.w = consts.x;                        p.w\"\r\n",
+    "\t\" = tex2D( tex3, In.T0 ).x;          p.x = dot( tor, c );                   p.y = dot( tog, c ); \"\r\n",
+    "\t\"                  p.z = dot( tob, c );                   p.w *= consts.w;                       \"\r\n",
+    "\t\"return p;                            }                                     \";\r\n"
+   ]
+  ],
+  [
+   146,
+   147,
+   [
+    "//## Free the shaders and the vertex declaration (exe 0x10CA89B0).          ##\r\n",
+    "//##                                                                        ##\r\n",
+    "//############################################################################\r\n",
+    "\r\n",
+    "void Free_Bink_shaders( void )\r\n",
+    "{\r\n",
+    "\tif ( GBinkYCrCbToRGBPixelShader )\r\n",
+    "\t{\r\n",
+    "\t\tGBinkYCrCbToRGBPixelShader->Release();\r\n",
+    "\t\tGBinkYCrCbToRGBPixelShader = NULL;\r\n",
+    "\t}\r\n",
+    "\tif ( GBinkYCrCbAToRGBAPixelShader )\r\n",
+    "\t{\r\n",
+    "\t\tGBinkYCrCbAToRGBAPixelShader->Release();\r\n",
+    "\t\tGBinkYCrCbAToRGBAPixelShader = NULL;\r\n",
+    "\t}\r\n",
+    "\tif ( GBinkVertexDeclaration )\r\n",
+    "\t{\r\n",
+    "\t\tGBinkVertexDeclaration->Release();\r\n",
+    "\t\tGBinkVertexDeclaration = NULL;\r\n",
+    "\t}\r\n",
+    "}\r\n",
+    "\r\n",
+    "//############################################################################\r\n",
+    "//##                                                                        ##\r\n",
+    "//## Create the shaders (exe 0x10CA8A10).                                   ##\r\n",
+    "//##                                                                        ##\r\n",
+    "//############################################################################\r\n",
+    "\r\n",
+    "S32 Create_Bink_shaders( )\r\n",
+    "{\r\n",
+    "\tIDirect3DDevice9* Device = GLegacyDirect3DDevice9;\r\n",
+    "\tID3DXBuffer* ShaderCode = NULL;\r\n",
+    "\r\n",
+    "\tif ( !GBinkYCrCbToRGBPixelShader\r\n",
+    "\t\t&& D3DXCompileShader( GBinkYCrCbToRGBHLSL, sizeof(GBinkYCrCbToRGBHLSL), NULL, NULL, \"main\", \"ps_2_0\", 0, &ShaderCode, NULL, NULL ) >= 0 )\r\n",
+    "\t{\r\n",
+    "\t\tHRESULT Result = Device->CreatePixelShader( (const DWORD*)ShaderCode->GetBufferPointer(), &GBinkYCrCbToRGBPixelShader );\r\n",
+    "\t\tShaderCode->Release();\r\n",
+    "\t\tif ( FAILED(Result) )\r\n",
+    "\t\t{\r\n",
+    "\t\t\tFree_Bink_shaders();\r\n",
+    "\t\t\treturn 0;\r\n",
+    "\t\t}\r\n",
+    "\t}\r\n",
+    "\r\n",
+    "\tif ( !GBinkYCrCbAToRGBAPixelShader\r\n",
+    "\t\t&& D3DXCompileShader( GBinkYCrCbAToRGBAHLSL, sizeof(GBinkYCrCbAToRGBAHLSL), NULL, NULL, \"main\", \"ps_2_0\", 0, &ShaderCode, NULL, NULL ) >= 0 )\r\n",
+    "\t{\r\n",
+    "\t\tHRESULT Result = Device->CreatePixelShader( (const DWORD*)ShaderCode->GetBufferPointer(), &GBinkYCrCbAToRGBAPixelShader );\r\n",
+    "\t\tShaderCode->Release();\r\n",
+    "\t\tif ( FAILED(Result) )\r\n",
+    "\t\t{\r\n",
+    "\t\t\tFree_Bink_shaders();\r\n",
+    "\t\t\treturn 0;\r\n",
+    "\t\t}\r\n",
+    "\t}\r\n",
+    "\r\n",
+    "\treturn GBinkVertexDeclaration || SUCCEEDED( Device->CreateVertexDeclaration( GBinkVertexElements, &GBinkVertexDeclaration ) );\r\n",
+    "}\r\n",
+    "\r\n",
+    "//############################################################################\r\n",
+    "//##                                                                        ##\r\n",
+    "//## Free the textures that we allocated (exe 0x10CA8B30).                  ##\r\n"
+   ]
+  ],
+  [
+   152,
+   153,
+   [
+    "\tBINKFRAMETEXTURES * abt[] = { &set_textures->textures[ 0 ], &set_textures->textures[ 1 ], &set_textures->draw };\r\n",
+    "\r\n",
+    "\tfor ( UINT i = 0; i < ARRAY_COUNT(abt); ++i )\r\n",
+    "\t{\r\n",
+    "\t\tIDirect3DTexture9** Textures[] = { &abt[ i ]->Ytexture, &abt[ i ]->cRtexture, &abt[ i ]->cBtexture, &abt[ i ]->Atexture };\r\n",
+    "\t\tfor ( UINT j = 0; j < ARRAY_COUNT(Textures); ++j )\r\n",
+    "\t\t{\r\n",
+    "\t\t\tif ( *Textures[ j ] )\r\n",
+    "\t\t\t{\r\n",
+    "\t\t\t\t(*Textures[ j ])->Release();\r\n",
+    "\t\t\t\t*Textures[ j ] = NULL;\r\n",
+    "\t\t\t}\r\n",
+    "\t\t}\r\n",
+    "\t}\r\n"
+   ]
+  ],
+  [
+   155,
+   156,
+   [
+    "/** exe 0x10CA8BB0: creates one texture, then (when requested) reads back the locked buffer pointer and pitch */\r\n",
+    "static UBOOL Create_Bink_texture( IDirect3DDevice9* Device, UINT Width, UINT Height, DWORD Usage, D3DFORMAT Format, D3DPOOL Pool, UINT BytesPerPixel, IDirect3DTexture9** OutTexture, void** OutBuffer, UINT* OutPitch, DWORD* OutSize )\r\n"
+   ]
+  ],
+  [
+   157,
+   158,
+   [
+    "\tIDirect3DTexture9* Texture = NULL;\r\n"
+   ]
+  ],
+  [
+   159,
+   161,
+   [
+    "\tif ( Device )\r\n"
+   ]
+  ],
+  [
+   162,
+   166,
+   [
+    "\t\tif ( FAILED(Device->CreateTexture( Width, Height, 1, Usage, Format, Pool, &Texture, NULL )) )\r\n",
+    "\t\t{\r\n",
+    "\t\t\tif ( Texture )\r\n",
+    "\t\t\t{\r\n",
+    "\t\t\t\tTexture->Release();\r\n",
+    "\t\t\t}\r\n",
+    "\t\t}\r\n",
+    "\t\telse\r\n",
+    "\t\t{\r\n",
+    "\t\t\t*OutTexture = Texture;\r\n",
+    "\t\t\t*OutSize = BytesPerPixel * Height * Width;\r\n",
+    "\t\t\tif ( !OutBuffer || !OutPitch )\r\n",
+    "\t\t\t{\r\n",
+    "\t\t\t\treturn TRUE;\r\n",
+    "\t\t\t}\r\n",
+    "\t\t\tD3DLOCKED_RECT LockedRect;\r\n",
+    "\t\t\tif ( SUCCEEDED(Texture->LockRect( 0, &LockedRect, NULL, 0 )) )\r\n",
+    "\t\t\t{\r\n",
+    "\t\t\t\t*OutPitch = LockedRect.Pitch;\r\n",
+    "\t\t\t\t*OutBuffer = LockedRect.pBits;\r\n",
+    "\t\t\t\tTexture->UnlockRect( 0 );\r\n",
+    "\t\t\t\treturn TRUE;\r\n",
+    "\t\t\t}\r\n",
+    "\t\t}\r\n"
+   ]
+  ],
+  [
+   167,
+   173,
+   [
+    "\treturn FALSE;\r\n"
+   ]
+  ],
+  [
+   174,
+   175,
+   []
+  ],
+  [
+   179,
+   180,
+   [
+    "//## (exe 0x10CA8C70)                                                       ##\r\n"
+   ]
+  ],
+  [
+   185,
+   193,
+   [
+    "\tIDirect3DDevice9* Device = GLegacyDirect3DDevice9;\r\n",
+    "\tBINKFRAMEBUFFERS* bb = &set_textures->bink_buffers;\r\n"
+   ]
+  ],
+  [
+   195,
+   196,
+   [
+    "\t// Create system memory textures for the frames being decoded.\r\n"
+   ]
+  ],
+  [
+   198,
+   199,
+   [
+    "\tfor ( INT i = 0; i < bb->TotalFrames; ++i )\r\n"
+   ]
+  ],
+  [
+   200,
+   202,
+   [
+    "\t\tBINKFRAMETEXTURES* bt = &set_textures->textures[ i ];\r\n",
+    "\t\tBINKFRAMEPLANESET* Planes = &bb->Frames[ i ];\r\n",
+    "\r\n",
+    "\t\tbt->Ytexture = NULL;\r\n",
+    "\t\tbt->cRtexture = NULL;\r\n",
+    "\t\tbt->cBtexture = NULL;\r\n",
+    "\t\tbt->Atexture = NULL;\r\n",
+    "\r\n",
+    "\t\tif ( Planes->YPlane.Allocate\r\n",
+    "\t\t\t&& !Create_Bink_texture( Device, bb->YABufferWidth, bb->YABufferHeight, 0, D3DFMT_L8, D3DPOOL_SYSTEMMEM, 1, &bt->Ytexture, &Planes->YPlane.Buffer, &Planes->YPlane.BufferPitch, &bt->Ysize ) )\r\n"
+   ]
+  ],
+  [
+   203,
+   207,
+   [
+    "\t\t\tFree_Bink_textures( set_textures );\r\n",
+    "\t\t\treturn 0;\r\n"
+   ]
+  ],
+  [
+   208,
+   211,
+   [
+    "\t\tif ( Planes->cRPlane.Allocate\r\n",
+    "\t\t\t&& !Create_Bink_texture( Device, bb->cRcBBufferWidth, bb->cRcBBufferHeight, 0, D3DFMT_L8, D3DPOOL_SYSTEMMEM, 1, &bt->cRtexture, &Planes->cRPlane.Buffer, &Planes->cRPlane.BufferPitch, &bt->cRsize ) )\r\n"
+   ]
+  ],
+  [
+   212,
+   216,
+   [
+    "\t\t\tFree_Bink_textures( set_textures );\r\n",
+    "\t\t\treturn 0;\r\n"
+   ]
+  ],
+  [
+   217,
+   220,
+   [
+    "\t\tif ( Planes->cBPlane.Allocate\r\n",
+    "\t\t\t&& !Create_Bink_texture( Device, bb->cRcBBufferWidth, bb->cRcBBufferHeight, 0, D3DFMT_L8, D3DPOOL_SYSTEMMEM, 1, &bt->cBtexture, &Planes->cBPlane.Buffer, &Planes->cBPlane.BufferPitch, &bt->cBsize ) )\r\n"
+   ]
+  ],
+  [
+   221,
+   225,
+   [
+    "\t\t\tFree_Bink_textures( set_textures );\r\n",
+    "\t\t\treturn 0;\r\n"
+   ]
+  ],
+  [
+   226,
+   229,
+   [
+    "\t\tif ( Planes->APlane.Allocate\r\n",
+    "\t\t\t&& !Create_Bink_texture( Device, bb->YABufferWidth, bb->YABufferHeight, 0, D3DFMT_L8, D3DPOOL_SYSTEMMEM, 1, &bt->Atexture, &Planes->APlane.Buffer, &Planes->APlane.BufferPitch, &bt->Asize ) )\r\n"
+   ]
+  ],
+  [
+   230,
+   234,
+   [
+    "\t\t\tFree_Bink_textures( set_textures );\r\n",
+    "\t\t\treturn 0;\r\n"
+   ]
+  ],
+  [
+   238,
+   239,
+   [
+    "\t// Create our output draw textures (dynamic, default pool: these are in video card memory)\r\n"
+   ]
+  ],
+  [
+   241,
+   243,
+   [
+    "\tBINKFRAMETEXTURES* dt = &set_textures->draw;\r\n",
+    "\tdt->Ytexture = NULL;\r\n",
+    "\tdt->cRtexture = NULL;\r\n",
+    "\tdt->cBtexture = NULL;\r\n",
+    "\tdt->Atexture = NULL;\r\n",
+    "\r\n",
+    "\tif ( bb->Frames[ 0 ].YPlane.Allocate\r\n",
+    "\t\t&& !Create_Bink_texture( Device, bb->YABufferWidth, bb->YABufferHeight, D3DUSAGE_DYNAMIC, D3DFMT_L8, D3DPOOL_DEFAULT, 1, &dt->Ytexture, NULL, NULL, &dt->Ysize ) )\r\n"
+   ]
+  ],
+  [
+   244,
+   245,
+   [
+    "\t\tFree_Bink_textures( set_textures );\r\n",
+    "\t\treturn 0;\r\n",
+    "\t}\r\n",
+    "\tif ( bb->Frames[ 0 ].cRPlane.Allocate\r\n",
+    "\t\t&& !Create_Bink_texture( Device, bb->cRcBBufferWidth, bb->cRcBBufferHeight, D3DUSAGE_DYNAMIC, D3DFMT_L8, D3DPOOL_DEFAULT, 1, &dt->cRtexture, NULL, NULL, &dt->cRsize ) )\r\n",
+    "\t{\r\n",
+    "\t\tFree_Bink_textures( set_textures );\r\n",
+    "\t\treturn 0;\r\n",
+    "\t}\r\n",
+    "\tif ( bb->Frames[ 0 ].cBPlane.Allocate\r\n",
+    "\t\t&& !Create_Bink_texture( Device, bb->cRcBBufferWidth, bb->cRcBBufferHeight, D3DUSAGE_DYNAMIC, D3DFMT_L8, D3DPOOL_DEFAULT, 1, &dt->cBtexture, NULL, NULL, &dt->cBsize ) )\r\n",
+    "\t{\r\n",
+    "\t\tFree_Bink_textures( set_textures );\r\n",
+    "\t\treturn 0;\r\n",
+    "\t}\r\n",
+    "\tif ( bb->Frames[ 0 ].APlane.Allocate\r\n",
+    "\t\t&& !Create_Bink_texture( Device, bb->YABufferWidth, bb->YABufferHeight, D3DUSAGE_DYNAMIC, D3DFMT_L8, D3DPOOL_DEFAULT, 1, &dt->Atexture, NULL, NULL, &dt->Asize ) )\r\n",
+    "\t{\r\n",
+    "\t\tFree_Bink_textures( set_textures );\r\n",
+    "\t\treturn 0;\r\n"
+   ]
+  ],
+  [
+   247,
+   276,
+   [
+    "\treturn 1;\r\n"
+   ]
+  ],
+  [
+   280,
+   281,
+   [
+    "//## Lock Bink textures for use by D3D (exe 0x10CA8F40).                    ##\r\n"
+   ]
+  ],
+  [
+   284,
+   288,
+   [
+    "/** locks one plane texture and stores the buffer pointer and pitch for Bink */\r\n",
+    "static void Lock_Bink_plane( IDirect3DTexture9* Texture, BINKFRAMEPLANE* Plane, DWORD Flags )\r\n"
+   ]
+  ],
+  [
+   289,
+   295,
+   [
+    "\tD3DLOCKED_RECT LockedRect;\r\n",
+    "\tif ( SUCCEEDED(Texture->LockRect( 0, &LockedRect, NULL, Flags )) )\r\n"
+   ]
+  ],
+  [
+   296,
+   298,
+   [
+    "\t\tPlane->Buffer = LockedRect.pBits;\r\n",
+    "\t\tPlane->BufferPitch = LockedRect.Pitch;\r\n"
+   ]
+  ],
+  [
+   300,
+   301,
+   []
+  ],
+  [
+   302,
+   303,
+   [
+    "void Lock_Bink_textures( FBinkTextureSet * set_textures )\r\n"
+   ]
+  ],
+  [
+   304,
+   306,
+   [
+    "\tBINKFRAMEBUFFERS* bb = &set_textures->bink_buffers;\r\n",
+    "\tconst INT CurrentFrame = bb->FrameNum;\r\n"
+   ]
+  ],
+  [
+   307,
+   309,
+   [
+    "\tfor ( INT i = 0; i < bb->TotalFrames; ++i )\r\n"
+   ]
+  ],
+  [
+   310,
+   313,
+   [
+    "\t\tBINKFRAMETEXTURES* bt = &set_textures->textures[ i ];\r\n",
+    "\t\tBINKFRAMEPLANESET* Planes = &bb->Frames[ i ];\r\n",
+    "\t\tconst DWORD Flags = ( CurrentFrame != i ) ? D3DLOCK_READONLY : D3DLOCK_NO_DIRTY_UPDATE;\r\n"
+   ]
+  ],
+  [
+   314,
+   355,
+   [
+    "\t\tLock_Bink_plane( bt->Ytexture, &Planes->YPlane, Flags );\r\n",
+    "\t\tLock_Bink_plane( bt->cRtexture, &Planes->cRPlane, Flags );\r\n",
+    "\t\tLock_Bink_plane( bt->cBtexture, &Planes->cBPlane, Flags );\r\n",
+    "\t\tif ( bt->Atexture )\r\n"
+   ]
+  ],
+  [
+   356,
+   363,
+   [
+    "\t\t\tLock_Bink_plane( bt->Atexture, &Planes->APlane, Flags );\r\n"
+   ]
+  ],
+  [
+   369,
+   370,
+   [
+    "//## Unlock Bink textures for use by D3D and copy the dirty rectangles to   ##\r\n",
+    "//## the draw textures (exe 0x10CA9050).                                    ##\r\n",
+    "//##                                                                        ##\r\n",
+    "//############################################################################\r\n",
+    "\r\n",
+    "void Unlock_Bink_textures( FBinkTextureSet * set_textures, HBINK Bink )\r\n",
+    "{\r\n",
+    "\tIDirect3DDevice9* Device = GLegacyDirect3DDevice9;\r\n",
+    "\tBINKFRAMEBUFFERS* bb = &set_textures->bink_buffers;\r\n",
+    "\r\n",
+    "\tfor ( INT i = 0; i < bb->TotalFrames; ++i )\r\n",
+    "\t{\r\n",
+    "\t\tBINKFRAMETEXTURES* bt = &set_textures->textures[ i ];\r\n",
+    "\t\tBINKFRAMEPLANESET* Planes = &bb->Frames[ i ];\r\n",
+    "\r\n",
+    "\t\tbt->Ytexture->UnlockRect( 0 );\r\n",
+    "\t\tPlanes->YPlane.Buffer = NULL;\r\n",
+    "\t\tbt->cRtexture->UnlockRect( 0 );\r\n",
+    "\t\tPlanes->cRPlane.Buffer = NULL;\r\n",
+    "\t\tbt->cBtexture->UnlockRect( 0 );\r\n",
+    "\t\tPlanes->cBPlane.Buffer = NULL;\r\n",
+    "\t\tif ( bt->Atexture )\r\n",
+    "\t\t{\r\n",
+    "\t\t\tbt->Atexture->UnlockRect( 0 );\r\n",
+    "\t\t\tPlanes->APlane.Buffer = NULL;\r\n",
+    "\t\t}\r\n",
+    "\t}\r\n",
+    "\r\n",
+    "\tBINKFRAMETEXTURES* bt_src = &set_textures->textures[ bb->FrameNum ];\r\n",
+    "\tINT NumRects = BinkGetRects( Bink, BINKSURFACEFAST );\r\n",
+    "\r\n",
+    "\tif ( NumRects > 0 )\r\n",
+    "\t{\r\n",
+    "\t\tconst BINKRECT* BinkRects = Bink->FrameRects;\r\n",
+    "\t\tfor ( INT RectIndex = 0; RectIndex < NumRects; ++RectIndex )\r\n",
+    "\t\t{\r\n",
+    "\t\t\tRECT Rect;\r\n",
+    "\t\t\tRect.left = BinkRects[ RectIndex ].Left;\r\n",
+    "\t\t\tRect.top = BinkRects[ RectIndex ].Top;\r\n",
+    "\t\t\tRect.right = Rect.left + BinkRects[ RectIndex ].Width;\r\n",
+    "\t\t\tRect.bottom = Rect.top + BinkRects[ RectIndex ].Height;\r\n",
+    "\r\n",
+    "\t\t\tbt_src->Ytexture->AddDirtyRect( &Rect );\r\n",
+    "\t\t\tif ( bt_src->Atexture )\r\n",
+    "\t\t\t{\r\n",
+    "\t\t\t\tbt_src->Atexture->AddDirtyRect( &Rect );\r\n",
+    "\t\t\t}\r\n",
+    "\r\n",
+    "\t\t\t// the chroma planes are half size\r\n",
+    "\t\t\tRect.left >>= 1;\r\n",
+    "\t\t\tRect.top >>= 1;\r\n",
+    "\t\t\tRect.right >>= 1;\r\n",
+    "\t\t\tRect.bottom >>= 1;\r\n",
+    "\t\t\tbt_src->cRtexture->AddDirtyRect( &Rect );\r\n",
+    "\t\t\tbt_src->cBtexture->AddDirtyRect( &Rect );\r\n",
+    "\t\t}\r\n",
+    "\r\n",
+    "\t\tDevice->UpdateTexture( bt_src->Ytexture, set_textures->draw.Ytexture );\r\n",
+    "\t\tDevice->UpdateTexture( bt_src->cRtexture, set_textures->draw.cRtexture );\r\n",
+    "\t\tDevice->UpdateTexture( bt_src->cBtexture, set_textures->draw.cBtexture );\r\n",
+    "\t\tif ( bt_src->Atexture )\r\n",
+    "\t\t{\r\n",
+    "\t\t\tDevice->UpdateTexture( bt_src->Atexture, set_textures->draw.Atexture );\r\n",
+    "\t\t}\r\n",
+    "\t}\r\n",
+    "}\r\n",
+    "\r\n",
+    "//############################################################################\r\n",
+    "//##                                                                        ##\r\n",
+    "//## Draw our textures onto the screen with our pixel shaders (exe          ##\r\n",
+    "//## 0x10CA91D0). The device state is set directly, like the exe.           ##\r\n"
+   ]
+  ],
+  [
+   380,
+   383,
+   [
+    "                         F32 alpha_level)\r\n"
+   ]
+  ],
+  [
+   384,
+   388,
+   [
+    "\tIDirect3DDevice9* Device = GLegacyDirect3DDevice9;\r\n",
+    "\r\n",
+    "\tif ( !GBinkVertexDeclaration )\r\n"
+   ]
+  ],
+  [
+   389,
+   390,
+   [
+    "\t\treturn;\r\n"
+   ]
+  ],
+  [
+   391,
+   392,
+   []
+  ],
+  [
+   393,
+   394,
+   [
+    "\tDevice->SetVertexDeclaration( GBinkVertexDeclaration );\r\n"
+   ]
+  ],
+  [
+   395,
+   397,
+   [
+    "\tfor ( DWORD Sampler = 0; Sampler < 4; ++Sampler )\r\n",
+    "\t{\r\n",
+    "\t\tDevice->SetSamplerState( Sampler, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR );\r\n",
+    "\t\tDevice->SetSamplerState( Sampler, D3DSAMP_MINFILTER, D3DTEXF_LINEAR );\r\n",
+    "\t\tDevice->SetSamplerState( Sampler, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP );\r\n",
+    "\t\tDevice->SetSamplerState( Sampler, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP );\r\n",
+    "\t\tDevice->SetSamplerState( Sampler, D3DSAMP_ADDRESSW, D3DTADDRESS_CLAMP );\r\n",
+    "\t\tDevice->SetSamplerState( Sampler, D3DSAMP_SRGBTEXTURE, 0 );\r\n",
+    "\t}\r\n"
+   ]
+  ],
+  [
+   398,
+   399,
+   [
+    "\tDevice->SetRenderState( D3DRS_ZENABLE, D3DZB_FALSE );\r\n",
+    "\tDevice->SetRenderState( D3DRS_ZWRITEENABLE, FALSE );\r\n",
+    "\tDevice->SetRenderState( D3DRS_CULLMODE, D3DCULL_NONE );\r\n",
+    "\r\n"
+   ]
+  ],
+  [
+   401,
+   426,
+   [
+    "\tDevice->SetTexture( 0, set_textures->draw.Ytexture );\r\n",
+    "\tDevice->SetTexture( 1, set_textures->draw.cRtexture );\r\n",
+    "\tDevice->SetTexture( 2, set_textures->draw.cBtexture );\r\n"
+   ]
+  ],
+  [
+   431,
+   436,
+   [
+    "\tGyuvtorgb[15] = alpha_level;\r\n",
+    "\tDevice->SetPixelShaderConstantF( 0, Gyuvtorgb, 4 );\r\n"
+   ]
+  ],
+  [
+   437,
+   440,
+   [
+    "\tif ( bt_src->Atexture )\r\n"
+   ]
+  ],
+  [
+   441,
+   450,
+   [
+    "\t\tDevice->SetTexture( 3, set_textures->draw.Atexture );\r\n",
+    "\t\tDevice->SetPixelShader( GBinkYCrCbAToRGBAPixelShader );\r\n",
+    "\t\tDevice->SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );\r\n",
+    "\t\tDevice->SetRenderState( D3DRS_SRCBLEND, D3DBLEND_SRCALPHA );\r\n",
+    "\t\tDevice->SetRenderState( D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA );\r\n"
+   ]
+  ],
+  [
+   453,
+   454,
+   [
+    "\t\tDevice->SetPixelShader( GBinkYCrCbToRGBPixelShader );\r\n",
+    "\t\tif ( alpha_level >= 0.999f )\r\n"
+   ]
+  ],
+  [
+   455,
+   463,
+   [
+    "\t\t\tDevice->SetRenderState( D3DRS_ALPHABLENDENABLE, FALSE );\r\n",
+    "\t\t}\r\n",
+    "\t\telse\r\n",
+    "\t\t{\r\n",
+    "\t\t\tDevice->SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );\r\n",
+    "\t\t\tDevice->SetRenderState( D3DRS_SRCBLEND, D3DBLEND_SRCALPHA );\r\n",
+    "\t\t\tDevice->SetRenderState( D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA );\r\n"
+   ]
+  ],
+  [
+   488,
+   489,
+   [
+    "\tDevice->DrawPrimitiveUP( D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(vertices[0]) );\r\n",
+    "\r\n",
+    "\tDevice->SetTexture( 0, NULL );\r\n",
+    "\tDevice->SetTexture( 1, NULL );\r\n",
+    "\tDevice->SetTexture( 2, NULL );\r\n",
+    "\tif ( bt_src->Atexture )\r\n",
+    "\t{\r\n",
+    "\t\tDevice->SetTexture( 3, NULL );\r\n",
+    "\t}\r\n"
+   ]
+  ]
+ ]
+}
